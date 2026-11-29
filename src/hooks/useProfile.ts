@@ -11,6 +11,7 @@ interface Profile {
   email: string;
   avatar_url: string | null;
   avatar_color: string;
+  timezone: string;
   plan: string;
   onboarding_completed: boolean;
   created_at: string;
@@ -38,7 +39,7 @@ export function useProfile() {
   });
 
   const updateProfile = useMutation({
-    mutationFn: async (updates: Partial<Pick<Profile, "name" | "avatar_url">>) => {
+    mutationFn: async (updates: Partial<Pick<Profile, "name" | "avatar_url" | "avatar_color" | "timezone">>) => {
       if (!user?.id) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("profiles")
