@@ -6,16 +6,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
-import { Settings as SettingsIcon, Palette, Monitor, Sun, Moon, Keyboard, User, Mail } from "lucide-react";
+import { Settings as SettingsIcon, Palette, Monitor, Sun, Moon, Keyboard, User, Mail, Lock, Trash2 } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
 import { KeyboardShortcutsDialog } from "@/components/KeyboardShortcutsDialog";
+import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
+import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();
   const { user } = useAuth();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
 
   return (
     <AppLayout>
@@ -54,6 +58,24 @@ export default function Settings() {
                   <p className="text-sm font-medium">Email</p>
                   <p className="text-sm text-muted-foreground">{user?.email || "Not logged in"}</p>
                 </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                <Button
+                  variant="outline"
+                  className="flex-1 justify-start gap-2"
+                  onClick={() => setChangePasswordOpen(true)}
+                >
+                  <Lock className="h-4 w-4" />
+                  Change password
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1 justify-start gap-2 text-destructive hover:text-destructive border-destructive/30 hover:border-destructive/60 hover:bg-destructive/5"
+                  onClick={() => setDeleteAccountOpen(true)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete account
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -147,6 +169,8 @@ export default function Settings() {
       </div>
 
       <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <ChangePasswordDialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen} />
+      <DeleteAccountDialog open={deleteAccountOpen} onOpenChange={setDeleteAccountOpen} />
     </AppLayout>
   );
 }
