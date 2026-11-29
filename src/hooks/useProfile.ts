@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
@@ -10,6 +10,9 @@ interface Profile {
   name: string;
   email: string;
   avatar_url: string | null;
+  avatar_color: string;
+  plan: string;
+  onboarding_completed: boolean;
   created_at: string;
   updated_at: string;
 }
