@@ -1,49 +1,42 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 
 type Theme = "light" | "dark" | "system";
 
-export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "system";
-    return (localStorage.getItem("theme") as Theme) || "system";
-  });
+function applyTheme(theme: Theme) {
+  const root = window.document.documentElement;
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const resolved = theme === "system" ? (prefersDark ? "dark" : "light") : theme;
+  root.classList.remove("light", "dark");
+  root.classList.add(resolved);
+}
 
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+export function useTheme() {
+  const [theme, setThemeState] = useState<Theme>(
+    () => (localStorage.getItem("theme") as Theme) || "system"
+  );
 
   useEffect(() => {
-    const root = window.document.documentElement;
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const applyTheme = () => {
-      let resolved: "light" | "dark" = "light";
-
-      if (theme === "system") {
-        resolved = mediaQuery.matches ? "dark" : "light";
-      } else {
-        resolved = theme;
-      }
-
-      root.classList.remove("light", "dark");
-      root.classList.add(resolved);
-      setResolvedTheme(resolved);
-    };
-
-    applyTheme();
-
-    const listener = () => {
-      if (theme === "system") {
-        applyTheme();
-      }
-    };
-
-    mediaQuery.addEventListener("change", listener);
-    return () => mediaQuery.removeEventListener("change", listener);
+    applyTheme(theme);
   }, [theme]);
 
-  const setTheme = useCallback((newTheme: Theme) => {
-    localStorage.setItem("theme", newTheme);
-    setThemeState(newTheme);
-  }, []);
+  // Keep in sync if OS preference changes while on "system"
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const handler = () => { if (theme === "system") applyTheme("system"); };
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [theme]);
 
-  return { theme, setTheme, resolvedTheme };
+  const setTheme = (next: Theme) => {
+    localStorage.setItem("theme", next);
+    setThemeState(next);
+  };
+
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+  const toggle = () => setTheme(isDark ? "light" : "dark");
+
+  return { theme, setTheme, isDark, toggle };
 }
