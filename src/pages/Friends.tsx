@@ -61,7 +61,7 @@ export default function Friends() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, friends, pendingRequests, searchUsers]);
+  }, [searchQuery, searchUsers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSendRequest = async (receiverId: string) => {
     try {
@@ -132,8 +132,8 @@ export default function Friends() {
           </p>
         </div>
 
-        {/* Search Results — FIX: hide while searching to prevent flicker */}
-        {searchResults.length > 0 && !isSearching && (
+        {/* Search Results — show results even while re-searching to prevent flicker */}
+        {searchResults.length > 0 && (
           <Card className="mb-6 animate-fade-in">
             <CardHeader>
               <CardTitle className="text-lg">Search Results</CardTitle>
