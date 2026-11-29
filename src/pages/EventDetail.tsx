@@ -12,6 +12,7 @@ import { CommitmentPanel } from "@/components/CommitmentPanel";
 import { LifecycleTracker } from "@/components/LifecycleTracker";
 import { FreezePlanButton } from "@/components/FreezePlanButton";
 import { EditEventDialog } from "@/components/EditEventDialog";
+import { EventComments } from "@/components/EventComments";
 import { usePlanLifecycle, LifecycleStatus } from "@/hooks/usePlanLifecycle";
 import { Calendar, Clock, ArrowLeft, Loader2, Flag, Share2, RefreshCw, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -223,6 +224,14 @@ export default function EventDetail() {
 
           {/* Commitment Panel */}
           <CommitmentPanel eventId={event.id} isParticipant={!isCreator} />
+
+          {/* Comments */}
+          <div className="mt-4 p-4 rounded-xl border bg-card">
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+              <span>Comments</span>
+            </h3>
+            <EventComments eventId={event.id} />
+          </div>
         </div>
       </div>
 
