@@ -122,7 +122,7 @@ export default function CreateEvent() {
           priority,
           category,
           event_type: eventType,
-          recurrence_type: recurrenceType === "none" ? null : recurrenceType,
+          recurrence_rule: recurrenceType === "none" ? "none" : recurrenceType,
           recurrence_end_date: recurrenceEndDate ? format(recurrenceEndDate, "yyyy-MM-dd") : null,
         })
         .select()

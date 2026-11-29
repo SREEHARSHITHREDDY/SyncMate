@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { addDays, addWeeks, addMonths, parseISO, format } from "date-fns";
 
 export interface Event {
   id: string;
@@ -12,11 +13,12 @@ export interface Event {
   end_time: string | null;
   color: string | null;
   priority: "low" | "medium" | "high";
-  recurrence_type: string | null;
+  recurrence_rule: string | null;
   recurrence_end_date: string | null;
   created_at: string;
   is_completed: boolean;
   category: string | null;
+  _isRecurringInstance?: boolean; // virtual instances don't have their own DB row
 }
 
 export interface EventWithResponse extends Event {
@@ -94,12 +96,44 @@ export function useEvents() {
     staleTime: 0,                 // disable caching temporarily
   });
 
-  // 🔥 Upcoming events (for dashboard)
+  // 🔥 Upcoming events (for dashboard), with recurring expansion
   const today = new Date().toISOString().split("T")[0];
+  const maxFuture = addMonths(new Date(), 3); // show up to 3 months of recurrences
 
-  const upcomingEvents = (eventsQuery.data || []).filter(
-    (e) => e.event_date >= today
-  );
+  const upcomingEvents = (() => {
+    const base = (eventsQuery.data || []).filter((e) => e.event_date >= today);
+    const expanded: EventWithResponse[] = [];
+
+    for (const event of base) {
+      expanded.push(event);
+      const rule = event.recurrence_rule;
+      if (!rule || rule === "none") continue;
+
+      let cursor = parseISO(event.event_date);
+      const endBound = event.recurrence_end_date
+        ? parseISO(event.recurrence_end_date)
+        : maxFuture;
+
+      // generate up to 20 future instances
+      for (let i = 0; i < 20; i++) {
+        if (rule === "daily") cursor = addDays(cursor, 1);
+        else if (rule === "weekly") cursor = addWeeks(cursor, 1);
+        else if (rule === "monthly") cursor = addMonths(cursor, 1);
+
+        if (cursor > endBound || cursor > maxFuture) break;
+
+        expanded.push({
+          ...event,
+          event_date: format(cursor, "yyyy-MM-dd"),
+          id: `${event.id}_${format(cursor, "yyyyMMdd")}`, // virtual id
+          _isRecurringInstance: true,
+        });
+      }
+    }
+
+    expanded.sort((a, b) => a.event_date.localeCompare(b.event_date));
+    return expanded;
+  })();
 
   const pendingInvitesQuery = useQuery({
     queryKey: ["event-invites", user?.id],

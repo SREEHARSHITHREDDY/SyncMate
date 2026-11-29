@@ -80,7 +80,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
       setColor(event.color || null);
       setPriority(event.priority);
       const eventData = event as any;
-      setRecurrenceType(eventData.recurrence_type || "none");
+      setRecurrenceType(eventData.recurrence_rule || "none");
       setRecurrenceEndDate(
         eventData.recurrence_end_date ? new Date(eventData.recurrence_end_date) : undefined
       );
@@ -113,7 +113,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
           priority,
           category,
           event_type: eventType,
-          recurrence_type: recurrenceType === "none" ? null : recurrenceType,
+          recurrence_rule: recurrenceType === "none" ? "none" : recurrenceType,
           recurrence_end_date: recurrenceEndDate
             ? format(recurrenceEndDate, "yyyy-MM-dd")
             : null,
