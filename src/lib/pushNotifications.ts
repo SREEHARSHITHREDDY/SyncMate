@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 
 // FIX 15: VAPID public key now read from environment variable.
 // Was hardcoded as a string literal — maintenance problem if key rotates.

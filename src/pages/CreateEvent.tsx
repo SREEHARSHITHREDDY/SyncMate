@@ -138,6 +138,16 @@ export default function CreateEvent() {
         }));
         const { error: responsesError } = await supabase.from("event_responses").insert(responses);
         if (responsesError) throw responsesError;
+
+        // Fire push notifications to invited friends (best-effort, don't block)
+        supabase.functions.invoke("send-push", {
+          body: {
+            event_id: event.id,
+            title: "New Event Invite 🎉",
+            body: `You've been invited to "${title.trim()}"`,
+            url: `/dashboard`,
+          },
+        }).catch(() => {/* ignore push errors */});
       }
 
       toast.success("Event created successfully!");
