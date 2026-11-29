@@ -16,6 +16,7 @@ export default function Friends() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Profile[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [lastQuery, setLastQuery] = useState("");
 
   const {
     friends,
@@ -38,13 +39,14 @@ export default function Friends() {
   // Debounced search — now triggers on name OR partial email (fixed in useFriends)
   useEffect(() => {
     const timer = setTimeout(async () => {
-      if (searchQuery.trim().length >= 2) {
+      const q = searchQuery.trim();
+      if (q.length >= 2) {
         setIsSearching(true);
         try {
-          const results = await searchUsers(searchQuery);
-          // Filter out existing friends and people with pending requests
+          const results = await searchUsers(q);
           const friendIds = friends.map((f) => f.profile?.user_id);
           const pendingIds = pendingRequests.map((r) => r.requester_id);
+          setLastQuery(q);
           setSearchResults(
             results.filter(
               (r) => !friendIds.includes(r.user_id) && !pendingIds.includes(r.user_id)
@@ -57,8 +59,9 @@ export default function Friends() {
         }
       } else {
         setSearchResults([]);
+        setLastQuery("");
       }
-    }, 300);
+    }, 400);
 
     return () => clearTimeout(timer);
   }, [searchQuery, searchUsers]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -175,8 +178,8 @@ export default function Friends() {
           </Card>
         )}
 
-        {/* No results hint */}
-        {searchQuery.trim().length >= 2 && !isSearching && searchResults.length === 0 && (
+        {/* No results hint — only show when search is done AND the query matches what we last searched */}
+        {searchQuery.trim().length >= 2 && !isSearching && searchResults.length === 0 && lastQuery === searchQuery.trim() && (
           <Card className="mb-6">
             <CardContent className="py-6 text-center text-sm text-muted-foreground">
               No users found for "{searchQuery}". Try a different name or email.

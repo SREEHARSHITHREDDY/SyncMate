@@ -75,7 +75,22 @@ export function useNotifications() {
         .eq("read", false);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
+    onMutate: async () => {
+      // Optimistic update — mark all as read instantly in the cache
+      await qc.cancelQueries({ queryKey: ["notifications", user?.id] });
+      const previous = qc.getQueryData(["notifications", user?.id]);
+      qc.setQueryData(["notifications", user?.id], (old: AppNotification[] | undefined) =>
+        (old ?? []).map((n) => ({ ...n, read: true }))
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, context: any) => {
+      // Roll back on error
+      if (context?.previous) {
+        qc.setQueryData(["notifications", user?.id], context.previous);
+      }
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
   });
 
   const deleteNotification = useMutation({
