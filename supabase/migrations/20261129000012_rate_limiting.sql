@@ -117,9 +117,9 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_friend_request_rate_limit ON friendships;
+DROP TRIGGER IF EXISTS trg_friend_request_rate_limit ON friends;
 CREATE TRIGGER trg_friend_request_rate_limit
-  BEFORE INSERT ON friendships
+  BEFORE INSERT ON friends
   FOR EACH ROW EXECUTE FUNCTION enforce_friend_request_rate_limit();
 
 -- Clean up old rate limit rows (keep only last 2 days) — run manually or via pg_cron
