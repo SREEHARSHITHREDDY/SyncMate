@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { useEvents, EventWithResponse } from "@/hooks/useEvents";
 import { format, addMonths, subMonths, addWeeks, subWeeks, addDays, subDays, addYears, subYears } from "date-fns";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CalendarDayView } from "@/components/calendar/CalendarDayView";
@@ -36,7 +36,14 @@ type ViewMode = "day" | "week" | "month" | "year";
 export default function CalendarPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const { events } = useEvents();
+  const { events, upcomingEvents } = useEvents();
+  // Use upcomingEvents so recurring instances are expanded on the calendar
+  const allCalendarEvents = useMemo(() => {
+    // merge past events (not in upcomingEvents) with expanded upcoming
+    const today = new Date().toISOString().split("T")[0];
+    const past = events.filter((e) => e.event_date < today);
+    return [...past, ...upcomingEvents];
+  }, [events, upcomingEvents]);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>("month");
   const [selectedEvent, setSelectedEvent] = useState<(EventWithResponse & { isCancelled?: boolean }) | null>(null);
@@ -82,7 +89,7 @@ export default function CalendarPage() {
   });
 
   const eventsWithStatus = useMemo(() => {
-    let filtered = events.map((event) => {
+    let filtered = allCalendarEvents.map((event) => {
       const isCancelled = allExceptions.some(
         ex => ex.event_id === event.id && ex.exception_date === event.event_date
       );
