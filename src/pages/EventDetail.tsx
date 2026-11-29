@@ -13,6 +13,7 @@ import { LifecycleTracker } from "@/components/LifecycleTracker";
 import { FreezePlanButton } from "@/components/FreezePlanButton";
 import { EditEventDialog } from "@/components/EditEventDialog";
 import { EventComments } from "@/components/EventComments";
+import { AvailabilityPoll } from "@/components/AvailabilityPoll";
 import { usePlanLifecycle, LifecycleStatus } from "@/hooks/usePlanLifecycle";
 import { Calendar, Clock, ArrowLeft, Loader2, Flag, Share2, RefreshCw, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -221,6 +222,9 @@ export default function EventDetail() {
               setSuggestedTime.mutate({ date, start, end });
             }}
           />
+
+          {/* Availability Poll */}
+          <AvailabilityPoll eventId={event.id} eventCreatedBy={event.created_by} />
 
           {/* Commitment Panel */}
           <CommitmentPanel eventId={event.id} isParticipant={!isCreator} />
