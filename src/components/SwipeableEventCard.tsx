@@ -3,10 +3,11 @@ import { useSwipeable } from "react-swipeable";
 import { Check, X } from "lucide-react";
 import { EventCard } from "./EventCard";
 import { EventWithResponse } from "@/hooks/useEvents";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import confetti from "canvas-confetti";
 
 interface SwipeableEventCardProps {
   event: EventWithResponse;
@@ -37,7 +38,18 @@ export function SwipeableEventCard({ event, onEdit, onCancelOccurrence }: Swipea
 
       if (error) throw error;
 
-      toast.success(isCompleted ? "Event marked as incomplete" : "Event marked as completed");
+      if (!isCompleted) {
+        // 🎉 Confetti burst on completion
+        confetti({
+          particleCount: 120,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#22c55e", "#16a34a", "#4ade80", "#86efac", "#bbf7d0"],
+        });
+        toast.success("Event completed! 🎉");
+      } else {
+        toast.success("Event marked as incomplete");
+      }
       queryClient.invalidateQueries({ queryKey: ["events"] });
     } catch (error: any) {
       toast.error(error.message || "Failed to update event");
