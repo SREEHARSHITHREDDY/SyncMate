@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import confetti from "canvas-confetti";
+import { EventReactions } from "./EventReactions";
 
 interface SwipeableEventCardProps {
   event: EventWithResponse;
@@ -132,6 +133,11 @@ export function SwipeableEventCard({ event, onEdit, onCancelOccurrence }: Swipea
           onEdit={onEdit}
           onCancelOccurrence={onCancelOccurrence}
         />
+        {!event._isRecurringInstance && (
+          <div className="px-4 pb-3">
+            <EventReactions eventId={event.id} />
+          </div>
+        )}
       </div>
 
       {/* Swipe hint for mobile (only show on first few cards if creator) */}

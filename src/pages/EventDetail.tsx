@@ -14,6 +14,7 @@ import { FreezePlanButton } from "@/components/FreezePlanButton";
 import { EditEventDialog } from "@/components/EditEventDialog";
 import { EventComments } from "@/components/EventComments";
 import { AvailabilityPoll } from "@/components/AvailabilityPoll";
+import { EventReactions } from "@/components/EventReactions";
 import { usePlanLifecycle, LifecycleStatus } from "@/hooks/usePlanLifecycle";
 import { Calendar, Clock, ArrowLeft, Loader2, Flag, Share2, RefreshCw, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -115,6 +116,7 @@ export default function EventDetail() {
               {event.description && (
                 <p className="text-muted-foreground mt-2">{event.description}</p>
               )}
+              <EventReactions eventId={event.id} />
             </div>
             <div className="flex gap-2 shrink-0">
               {isCreator && (
