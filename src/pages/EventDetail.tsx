@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,8 +11,9 @@ import { AvailabilityGrid } from "@/components/AvailabilityGrid";
 import { CommitmentPanel } from "@/components/CommitmentPanel";
 import { LifecycleTracker } from "@/components/LifecycleTracker";
 import { FreezePlanButton } from "@/components/FreezePlanButton";
+import { EditEventDialog } from "@/components/EditEventDialog";
 import { usePlanLifecycle, LifecycleStatus } from "@/hooks/usePlanLifecycle";
-import { Calendar, Clock, ArrowLeft, Loader2, Flag, Share2, RefreshCw } from "lucide-react";
+import { Calendar, Clock, ArrowLeft, Loader2, Flag, Share2, RefreshCw, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { useGoogleCalendar } from "@/hooks/useGoogleCalendar";
@@ -43,6 +44,8 @@ export default function EventDetail() {
 
   const { setSuggestedTime, updateLifecycle } = usePlanLifecycle(eventId || "");
   const { connected: gcalConnected, syncing: gcalSyncing, pushEvent } = useGoogleCalendar();
+
+  const [editOpen, setEditOpen] = useState(false);
 
   const event = eventQuery.data;
   const isCreator = event?.creator_id === user?.id;
@@ -112,6 +115,17 @@ export default function EventDetail() {
               )}
             </div>
             <div className="flex gap-2 shrink-0">
+              {isCreator && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5"
+                  onClick={() => setEditOpen(true)}
+                >
+                  <Pencil className="h-4 w-4" />
+                  Edit
+                </Button>
+              )}
               {gcalConnected && isCreator && (
                 <Button
                   variant="outline"
@@ -211,6 +225,14 @@ export default function EventDetail() {
           <CommitmentPanel eventId={event.id} isParticipant={!isCreator} />
         </div>
       </div>
+
+      {isCreator && (
+        <EditEventDialog
+          event={event as any}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+        />
+      )}
     </AppLayout>
   );
 }

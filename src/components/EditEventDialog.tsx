@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { CalendarIcon, Loader2, Trash2 } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -68,6 +68,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
   const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState<Date | undefined>();
   const [category, setCategory] = useState<CategoryType>("general");
+  const [eventType, setEventType] = useState<"class" | "meeting" | "event">("event");
 
   useEffect(() => {
     if (event) {
@@ -84,6 +85,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
         eventData.recurrence_end_date ? new Date(eventData.recurrence_end_date) : undefined
       );
       setCategory((eventData.category as CategoryType) || "general");
+      setEventType((eventData.event_type as "class" | "meeting" | "event") || "event");
     }
   }, [event]);
 
@@ -110,6 +112,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
           color: color || null,
           priority,
           category,
+          event_type: eventType,
           recurrence_type: recurrenceType === "none" ? null : recurrenceType,
           recurrence_end_date: recurrenceEndDate
             ? format(recurrenceEndDate, "yyyy-MM-dd")
@@ -246,6 +249,31 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
                 End time must be after start time
               </p>
             )}
+
+            {/* Event type */}
+            <div className="space-y-2">
+              <Label>Event type</Label>
+              <div className="grid grid-cols-3 gap-2">
+                {(["class", "meeting", "event"] as const).map((type) => {
+                  const labels = { class: "📚 Class", meeting: "💼 Meeting", event: "🎉 Social" };
+                  const isSelected = eventType === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setEventType(type)}
+                      className={`rounded-lg border px-2 py-2 text-xs font-medium transition-colors ${
+                        isSelected
+                          ? "border-green-500 bg-green-500/10 text-green-700 dark:text-green-400"
+                          : "border-border bg-background text-muted-foreground hover:border-green-400"
+                      }`}
+                    >
+                      {labels[type]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Category + Priority */}
             <div className="grid grid-cols-2 gap-4">
