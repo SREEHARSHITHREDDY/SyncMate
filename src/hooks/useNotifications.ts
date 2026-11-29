@@ -1,120 +1,102 @@
+import { useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-// FIX 11: Added action_item and mention types that were missing
-export interface Notification {
+export interface AppNotification {
   id: string;
   user_id: string;
-  type:
-    | "friend_request"
-    | "event_invite"
-    | "event_response"
-    | "action_item"
-    | "mention"
-    | string; // allow any future types without breaking
+  type: "event_invite" | "rsvp_update" | "poll_vote" | "event_reminder" | "reaction";
   title: string;
-  message: string;
-  reference_id: string | null;
-  is_read: boolean;
+  body: string;
+  event_id: string | null;
+  read: boolean;
   created_at: string;
 }
 
 export function useNotifications() {
   const { user } = useAuth();
-  const queryClient = useQueryClient();
+  const qc = useQueryClient();
 
-  const notificationsQuery = useQuery({
+  const query = useQuery({
     queryKey: ["notifications", user?.id],
-    queryFn: async () => {
-      if (!user) return [];
-
-      const { data, error } = await supabase
+    queryFn: async (): Promise<AppNotification[]> => {
+      const { data, error } = await (supabase as any)
         .from("notifications")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
-        .limit(50);
-
+        .limit(30);
       if (error) throw error;
-      return data as Notification[];
+      return data ?? [];
     },
     enabled: !!user,
-    staleTime: 1000 * 60,
   });
 
-  const markAsReadMutation = useMutation({
-    mutationFn: async (notificationId: string) => {
-      const { error } = await supabase
+  // Realtime subscription — invalidate on new row
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel(`notifications:${user.id}`)
+      .on(
+        "postgres_changes" as any,
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${user.id}`,
+        },
+        () => {
+          qc.invalidateQueries({ queryKey: ["notifications", user.id] });
+        }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [user, qc]);
+
+  const markRead = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await (supabase as any)
         .from("notifications")
-        .update({ is_read: true })
-        .eq("id", notificationId);
+        .update({ read: true })
+        .eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
   });
 
-  const markAllAsReadMutation = useMutation({
+  const markAllRead = useMutation({
     mutationFn: async () => {
-      if (!user) return;
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from("notifications")
-        .update({ is_read: true })
-        .eq("user_id", user.id)
-        .eq("is_read", false);
+        .update({ read: true })
+        .eq("user_id", user!.id)
+        .eq("read", false);
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
   });
 
-  // FIX 2: Added deleteNotification — was completely missing before
-  const deleteNotificationMutation = useMutation({
-    mutationFn: async (notificationId: string) => {
-      const { error } = await supabase
+  const deleteNotification = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await (supabase as any)
         .from("notifications")
         .delete()
-        .eq("id", notificationId);
+        .eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
   });
 
-  // FIX 2: Added deleteAllRead — clear all read notifications at once
-  const deleteAllReadMutation = useMutation({
-    mutationFn: async () => {
-      if (!user) return;
-      const { error } = await supabase
-        .from("notifications")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("is_read", true);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
-  });
-
-  const unreadCount =
-    notificationsQuery.data?.filter((n) => !n.is_read).length || 0;
-  const readCount =
-    notificationsQuery.data?.filter((n) => n.is_read).length || 0;
+  const unreadCount = (query.data ?? []).filter((n) => !n.read).length;
 
   return {
-    notifications: notificationsQuery.data || [],
-    notificationsLoading: notificationsQuery.isLoading,
+    notifications: query.data ?? [],
     unreadCount,
-    readCount,
-    markAsRead: markAsReadMutation.mutateAsync,
-    markAllAsRead: markAllAsReadMutation.mutateAsync,
-    deleteNotification: deleteNotificationMutation.mutateAsync,
-    deleteAllRead: deleteAllReadMutation.mutateAsync,
-    isDeletingAll: deleteAllReadMutation.isPending,
+    isLoading: query.isLoading,
+    markRead,
+    markAllRead,
+    deleteNotification,
   };
 }

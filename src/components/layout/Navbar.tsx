@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Calendar, Users, Bell, LayoutDashboard, LogIn, LogOut, Menu, X, Settings, FileText, User, ListTodo, Zap, Crown, Sun, Moon } from "lucide-react";
+import { NotificationBell } from "@/components/NotificationBell";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -20,7 +21,6 @@ const navItems = [
   { href: "/groups", label: "Groups", icon: Users },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/templates", label: "Templates", icon: FileText },
-  { href: "/notifications", label: "Notifications", icon: Bell },
 ];
 
 export function Navbar() {
@@ -89,6 +89,8 @@ export function Navbar() {
           >
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
+
+          {isAuthenticated && <NotificationBell />}
 
           {isAuthenticated ? (
             <DropdownMenu>
