@@ -90,7 +90,12 @@ export function useNotifications() {
         qc.setQueryData(["notifications", user?.id], context.previous);
       }
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),
+    onSettled: () => {
+      // Small delay so DB write commits before we refetch
+      setTimeout(() => {
+        qc.invalidateQueries({ queryKey: ["notifications", user?.id] });
+      }, 500);
+    },
   });
 
   const deleteNotification = useMutation({
