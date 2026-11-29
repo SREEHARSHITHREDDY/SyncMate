@@ -1,6 +1,6 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Users, Bell, Clock, ArrowRight, ListTodo } from "lucide-react";
+import { Calendar, Users, Bell, Clock, ArrowRight, ListTodo, Search, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -37,6 +37,7 @@ export default function Dashboard() {
   const [cancellingEvent, setCancellingEvent] = useState<EventWithResponse | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<"all" | "low" | "medium" | "high">("all");
   const [showCompleted, setShowCompleted] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth");
@@ -53,8 +54,16 @@ export default function Dashboard() {
     if (!showCompleted) {
       filtered = filtered.filter((e) => !e.is_completed);
     }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (e) =>
+          e.title.toLowerCase().includes(q) ||
+          (e.description || "").toLowerCase().includes(q)
+      );
+    }
     return filtered;
-  }, [upcomingEvents, priorityFilter, showCompleted]);
+  }, [upcomingEvents, priorityFilter, showCompleted, searchQuery]);
 
   const completedCount = useMemo(() => {
     return upcomingEvents.filter((e) => e.is_completed).length;
@@ -216,6 +225,24 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="mb-4 flex flex-wrap items-center gap-3">
+              <div className="relative flex-1 min-w-[180px] max-w-xs">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search events…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-8 pr-7 py-1.5 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
               <PriorityFilter value={priorityFilter} onChange={setPriorityFilter} />
               <CompletedFilter showCompleted={showCompleted} onChange={setShowCompleted} />
             </div>
@@ -236,10 +263,12 @@ export default function Dashboard() {
                   <Calendar className="h-8 w-8 text-primary" />
                 </div>
                 <h3 className="text-lg font-medium mb-2">
-                  {showCompleted ? "No events yet" : "No active events"}
+                  {searchQuery.trim() ? "No results found" : showCompleted ? "No events yet" : "No active events"}
                 </h3>
                 <p className="text-muted-foreground max-w-sm mb-4">
-                  {showCompleted
+                  {searchQuery.trim()
+                    ? `No events match "${searchQuery}". Try a different search.`
+                    : showCompleted
                     ? "Start by creating an event or adding friends to plan something together!"
                     : completedCount > 0
                     ? "All your events are completed! Toggle the filter to see them."
