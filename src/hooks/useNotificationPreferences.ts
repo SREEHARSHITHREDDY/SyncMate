@@ -1,63 +1,54 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 export interface NotificationPreferences {
-  id: string;
-  user_id: string;
+  user_id?: string;
+  email_enabled: boolean;
   remind_1_hour: boolean;
   remind_1_day: boolean;
-  email_enabled: boolean;
+  notify_invites: boolean;
+  notify_rsvp_updates: boolean;
+  notify_reactions: boolean;
+  updated_at?: string;
 }
+
+const DEFAULTS: NotificationPreferences = {
+  email_enabled: true,
+  remind_1_hour: true,
+  remind_1_day: true,
+  notify_invites: true,
+  notify_rsvp_updates: true,
+  notify_reactions: false,
+};
 
 export function useNotificationPreferences() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const preferencesQuery = useQuery({
+  const { data: preferences, isLoading: preferencesLoading } = useQuery({
     queryKey: ["notification-preferences", user?.id],
+    enabled: !!user,
     queryFn: async () => {
-      if (!user) return null;
-
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("notification_preferences")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", user!.id)
         .maybeSingle();
-
       if (error) throw error;
-      return data as NotificationPreferences | null;
+      return (data as NotificationPreferences | null) ?? { ...DEFAULTS, user_id: user!.id };
     },
-    enabled: !!user,
   });
 
-  const upsertMutation = useMutation({
-    mutationFn: async (preferences: Partial<NotificationPreferences>) => {
-      if (!user) throw new Error("Not authenticated");
-
-      const { data: existing } = await supabase
+  const updateMutation = useMutation({
+    mutationFn: async (updates: Partial<NotificationPreferences>) => {
+      const { error } = await (supabase as any)
         .from("notification_preferences")
-        .select("id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (existing) {
-        const { error } = await supabase
-          .from("notification_preferences")
-          .update(preferences)
-          .eq("user_id", user.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from("notification_preferences")
-          .insert({
-            user_id: user.id,
-            remind_1_hour: preferences.remind_1_hour ?? true,
-            remind_1_day: preferences.remind_1_day ?? true,
-            email_enabled: preferences.email_enabled ?? true,
-          });
-        if (error) throw error;
-      }
+        .upsert(
+          { user_id: user!.id, ...updates, updated_at: new Date().toISOString() },
+          { onConflict: "user_id" }
+        );
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notification-preferences"] });
@@ -65,9 +56,12 @@ export function useNotificationPreferences() {
   });
 
   return {
-    preferences: preferencesQuery.data,
-    preferencesLoading: preferencesQuery.isLoading,
-    updatePreferences: upsertMutation.mutateAsync,
-    isUpdating: upsertMutation.isPending,
+    preferences: preferences ?? { ...DEFAULTS, user_id: user?.id },
+    preferencesLoading,
+    updatePreferences: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
+    // legacy alias used by some components
+    prefs: preferences ?? { ...DEFAULTS, user_id: user?.id },
+    updatePrefs: updateMutation,
   };
 }
