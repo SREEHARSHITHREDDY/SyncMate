@@ -18,6 +18,11 @@ export function AppLayout({ children }: AppLayoutProps) {
       <main className="animate-fade-in">
         {children}
       </main>
+      <footer className="border-t border-border/50 py-4 mt-8">
+        <p className="text-center text-xs text-muted-foreground">
+          © {new Date().getFullYear()} SyncMates. All rights reserved.
+        </p>
+      </footer>
       <AIAssistantButton />
       <PwaInstallBanner />
       <OnboardingModal open={showOnboarding} />

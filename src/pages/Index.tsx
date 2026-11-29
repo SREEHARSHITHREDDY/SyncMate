@@ -426,7 +426,7 @@ export default function Index() {
               </TooltipProvider>
             </div>
             <p className="text-sm text-muted-foreground text-center">
-              © 2026 SyncMates. Made with ♥ for better planning.
+              © {new Date().getFullYear()} SyncMates. All rights reserved.
             </p>
           </div>
         </footer>
