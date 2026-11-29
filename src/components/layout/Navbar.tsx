@@ -17,6 +17,7 @@ const navItems = [
   { href: "/find-time", label: "Find Time", icon: Zap },
   { href: "/my-tasks", label: "My Tasks", icon: ListTodo },
   { href: "/friends", label: "Friends", icon: Users },
+  { href: "/groups", label: "Groups", icon: Users },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/templates", label: "Templates", icon: FileText },
   { href: "/notifications", label: "Notifications", icon: Bell },

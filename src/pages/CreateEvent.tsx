@@ -22,6 +22,7 @@ import { RecurrenceSelect, RecurrenceType } from "@/components/RecurrenceSelect"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CATEGORY_COLORS, CategoryType, COLOR_PALETTE } from "@/lib/eventCategories";
 import { useQueryClient } from "@tanstack/react-query";
+import { useGroups } from "@/hooks/useGroups";
 
 type Priority = "low" | "medium" | "high";
 
@@ -46,6 +47,7 @@ export default function CreateEvent() {
   const [category, setCategory] = useState<CategoryType>("general");
   const [eventType, setEventType] = useState<"class" | "meeting" | "event">("event");
   const { plan, weeklyEventCount, canCreateSocialEvent, limit } = usePlan();
+  const { groups } = useGroups();
 
   // FIX 10: track whether selected date+time is in the past
   const isPastDateTime = (() => {
@@ -355,13 +357,37 @@ export default function CreateEvent() {
 
             {/* Invite Friends */}
             <div className="space-y-2">
-              <Label className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                Invite Friends
-                {selectedFriends.length > 0 && (
-                  <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">{selectedFriends.length} selected</span>
+              <div className="flex items-center justify-between">
+                <Label className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                  Invite Friends
+                  {selectedFriends.length > 0 && (
+                    <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">{selectedFriends.length} selected</span>
+                  )}
+                </Label>
+                {groups.length > 0 && (
+                  <Select onValueChange={(groupId) => {
+                    const group = groups.find((g) => g.id === groupId);
+                    if (!group) return;
+                    const memberIds = (group.members || []).map((m) => m.user_id);
+                    setSelectedFriends((prev) => {
+                      const merged = [...new Set([...prev, ...memberIds])];
+                      return merged;
+                    });
+                  }}>
+                    <SelectTrigger className="h-7 w-auto text-xs px-2 gap-1">
+                      <SelectValue placeholder="+ Invite group" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {groups.map((g) => (
+                        <SelectItem key={g.id} value={g.id}>
+                          {g.name} ({g.members?.length || 0})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 )}
-              </Label>
+              </div>
               {friends.length > 0 ? (
                 <div className="max-h-48 overflow-y-auto rounded-lg border bg-secondary/30 divide-y divide-border">
                   {friends.map((friend) => {
