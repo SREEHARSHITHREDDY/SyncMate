@@ -42,6 +42,7 @@ export default function CreateEvent() {
   const [priority, setPriority] = useState<Priority>("medium");
   const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState<Date | undefined>();
+  const [rsvpDeadline, setRsvpDeadline] = useState<Date | undefined>();
   const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [category, setCategory] = useState<CategoryType>("general");
@@ -126,6 +127,7 @@ export default function CreateEvent() {
           event_type: eventType,
           recurrence_rule: recurrenceType === "none" ? "none" : recurrenceType,
           recurrence_end_date: recurrenceEndDate ? format(recurrenceEndDate, "yyyy-MM-dd") : null,
+          rsvp_deadline: rsvpDeadline ? format(rsvpDeadline, "yyyy-MM-dd") : null,
         })
         .select()
         .single();
@@ -354,6 +356,30 @@ export default function CreateEvent() {
               onRecurrenceTypeChange={setRecurrenceType}
               onRecurrenceEndDateChange={setRecurrenceEndDate}
             />
+
+            {/* RSVP Deadline */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-muted-foreground" />
+                RSVP Deadline
+                <span className="text-xs text-muted-foreground font-normal">(optional)</span>
+              </Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !rsvpDeadline && "text-muted-foreground")}>
+                    {rsvpDeadline ? format(rsvpDeadline, "PPP") : <span>No deadline</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar mode="single" selected={rsvpDeadline} onSelect={setRsvpDeadline} initialFocus />
+                </PopoverContent>
+              </Popover>
+              {rsvpDeadline && (
+                <button className="text-xs text-muted-foreground underline" onClick={() => setRsvpDeadline(undefined)}>
+                  Remove deadline
+                </button>
+              )}
+            </div>
 
             {/* Invite Friends */}
             <div className="space-y-2">

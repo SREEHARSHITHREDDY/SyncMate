@@ -67,6 +67,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
   const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
   const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>("none");
   const [recurrenceEndDate, setRecurrenceEndDate] = useState<Date | undefined>();
+  const [rsvpDeadline, setRsvpDeadline] = useState<Date | undefined>();
   const [category, setCategory] = useState<CategoryType>("general");
   const [eventType, setEventType] = useState<"class" | "meeting" | "event">("event");
 
@@ -86,6 +87,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
       );
       setCategory((eventData.category as CategoryType) || "general");
       setEventType((eventData.event_type as "class" | "meeting" | "event") || "event");
+      setRsvpDeadline(eventData.rsvp_deadline ? new Date(eventData.rsvp_deadline) : undefined);
     }
   }, [event]);
 
@@ -117,6 +119,7 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
           recurrence_end_date: recurrenceEndDate
             ? format(recurrenceEndDate, "yyyy-MM-dd")
             : null,
+          rsvp_deadline: rsvpDeadline ? format(rsvpDeadline, "yyyy-MM-dd") : null,
         })
         .eq("id", event.id)
         .eq("creator_id", user.id);
@@ -373,6 +376,29 @@ export function EditEventDialog({ event, open, onOpenChange }: EditEventDialogPr
               onRecurrenceTypeChange={setRecurrenceType}
               onRecurrenceEndDateChange={setRecurrenceEndDate}
             />
+
+            {/* RSVP Deadline */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2 text-sm">
+                RSVP Deadline
+                <span className="text-xs text-muted-foreground font-normal">(optional)</span>
+              </Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className={cn("w-full justify-start text-left font-normal text-sm", !rsvpDeadline && "text-muted-foreground")}>
+                    {rsvpDeadline ? format(rsvpDeadline, "PPP") : <span>No deadline</span>}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar mode="single" selected={rsvpDeadline} onSelect={setRsvpDeadline} initialFocus />
+                </PopoverContent>
+              </Popover>
+              {rsvpDeadline && (
+                <button className="text-xs text-muted-foreground underline" type="button" onClick={() => setRsvpDeadline(undefined)}>
+                  Remove deadline
+                </button>
+              )}
+            </div>
           </div>
 
           <DialogFooter className="flex-col sm:flex-row gap-2">

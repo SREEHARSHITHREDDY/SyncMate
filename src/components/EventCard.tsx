@@ -6,10 +6,10 @@ import {
   Calendar, Clock, Pencil, Trash2, Users, Check, X,
   HelpCircle, Loader2, Repeat, CalendarX, FileText, ExternalLink,
 } from "lucide-react";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, isPast, differenceInDays } from "date-fns";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -54,6 +54,11 @@ export function EventCard({
   const [showMinutesDialog, setShowMinutesDialog] = useState(false);
 
   const isCompleted = event.is_completed || false;
+  const rsvpDeadline = (event as any).rsvp_deadline as string | null | undefined;
+  const rsvpLocked = rsvpDeadline ? isPast(parseISO(rsvpDeadline)) : false;
+  const rsvpDaysLeft = rsvpDeadline && !rsvpLocked
+    ? differenceInDays(parseISO(rsvpDeadline), new Date())
+    : null;
   const isStrikethrough = isCancelled || isCompleted;
   const eventData = event as any;
   const hex = getEventHex(eventData.category, eventData.color);
@@ -195,6 +200,16 @@ export function EventCard({
                 )}
                 {isCancelled && <Badge variant="destructive" className="text-xs shrink-0">Cancelled</Badge>}
                 {isCompleted && !isCancelled && <Badge variant="secondary" className="text-xs shrink-0">Completed</Badge>}
+                {rsvpLocked && !isCancelled && (
+                  <Badge variant="outline" className="text-xs shrink-0 border-orange-400 text-orange-500">
+                    🔒 RSVP closed
+                  </Badge>
+                )}
+                {rsvpDaysLeft !== null && rsvpDaysLeft <= 2 && (
+                  <Badge variant="outline" className="text-xs shrink-0 border-yellow-400 text-yellow-600">
+                    ⏰ RSVP closes in {rsvpDaysLeft === 0 ? "today" : `${rsvpDaysLeft}d`}
+                  </Badge>
+                )}
                 {eventData.recurrence_type && (
                   <Badge variant="secondary" className="gap-1 text-xs shrink-0">
                     <Repeat className="h-3 w-3" />

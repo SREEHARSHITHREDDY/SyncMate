@@ -15,6 +15,7 @@ export interface Event {
   priority: "low" | "medium" | "high";
   recurrence_rule: string | null;
   recurrence_end_date: string | null;
+  rsvp_deadline: string | null;
   created_at: string;
   is_completed: boolean;
   category: string | null;

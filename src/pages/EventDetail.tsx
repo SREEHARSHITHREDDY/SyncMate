@@ -18,7 +18,7 @@ import { EventReactions } from "@/components/EventReactions";
 import { usePlanLifecycle, LifecycleStatus } from "@/hooks/usePlanLifecycle";
 import { Calendar, Clock, ArrowLeft, Loader2, Flag, Share2, RefreshCw, Pencil } from "lucide-react";
 import { toast } from "sonner";
-import { format, parseISO } from "date-fns";
+import { format, parseISO, isPast } from "date-fns";
 import { useGoogleCalendar } from "@/hooks/useGoogleCalendar";
 
 export default function EventDetail() {
@@ -52,6 +52,8 @@ export default function EventDetail() {
 
   const event = eventQuery.data;
   const isCreator = event?.creator_id === user?.id;
+  const rsvpDeadline = (event as any)?.rsvp_deadline as string | null | undefined;
+  const rsvpLocked = rsvpDeadline ? isPast(parseISO(rsvpDeadline)) : false;
   const lifecycleStatus = (event?.lifecycle_status || "proposed") as LifecycleStatus;
 
   if (eventQuery.isLoading) {
@@ -229,7 +231,13 @@ export default function EventDetail() {
           <AvailabilityPoll eventId={event.id} eventCreatedBy={event.creator_id} />
 
           {/* Commitment Panel */}
-          <CommitmentPanel eventId={event.id} isParticipant={!isCreator} />
+          {rsvpDeadline && (
+            <div className={`flex items-center gap-2 text-sm px-1 ${rsvpLocked ? "text-orange-500" : "text-muted-foreground"}`}>
+              <span>{rsvpLocked ? "🔒 RSVP closed" : "⏰ RSVP deadline:"}</span>
+              {!rsvpLocked && <span className="font-medium">{format(parseISO(rsvpDeadline), "MMM d, yyyy")}</span>}
+            </div>
+          )}
+          <CommitmentPanel eventId={event.id} isParticipant={!isCreator} rsvpLocked={rsvpLocked} />
 
           {/* Comments */}
           <div className="mt-4 p-4 rounded-xl border bg-card">

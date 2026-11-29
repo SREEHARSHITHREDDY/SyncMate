@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 interface CommitmentPanelProps {
   eventId: string;
   isParticipant: boolean;
+  rsvpLocked?: boolean;
 }
 
 const STATUS_CONFIG: Record<CommitmentStatus, { label: string; icon: typeof CheckCircle2; className: string }> = {
@@ -19,7 +20,7 @@ const STATUS_CONFIG: Record<CommitmentStatus, { label: string; icon: typeof Chec
   pending: { label: "Pending", icon: HelpCircle, className: "border-muted bg-muted text-muted-foreground" },
 };
 
-export function CommitmentPanel({ eventId, isParticipant }: CommitmentPanelProps) {
+export function CommitmentPanel({ eventId, isParticipant, rsvpLocked = false }: CommitmentPanelProps) {
   const { commitments, myCommitment, strengthScore, confirmed, tentative, total, isLoading, updateCommitment } = useCommitmentStatus(eventId);
 
   if (isLoading) {
@@ -65,26 +66,32 @@ export function CommitmentPanel({ eventId, isParticipant }: CommitmentPanelProps
         {isParticipant && (
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground font-medium">Your status</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(["confirmed", "tentative", "not_available"] as CommitmentStatus[]).map((status) => {
-                const config = STATUS_CONFIG[status];
-                const Icon = config.icon;
-                const isActive = myCommitment?.commitment_status === status;
-                return (
-                  <Button
-                    key={status}
-                    variant="outline"
-                    size="sm"
-                    className={cn("flex-col h-auto py-2 gap-1", isActive && config.className)}
-                    onClick={() => updateCommitment.mutate(status)}
-                    disabled={updateCommitment.isPending}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="text-xs">{config.label}</span>
-                  </Button>
-                );
-              })}
-            </div>
+            {rsvpLocked ? (
+              <p className="text-xs text-orange-500 flex items-center gap-1">
+                🔒 RSVP is closed — responses are no longer accepted
+              </p>
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                {(["confirmed", "tentative", "not_available"] as CommitmentStatus[]).map((status) => {
+                  const config = STATUS_CONFIG[status];
+                  const Icon = config.icon;
+                  const isActive = myCommitment?.commitment_status === status;
+                  return (
+                    <Button
+                      key={status}
+                      variant="outline"
+                      size="sm"
+                      className={cn("flex-col h-auto py-2 gap-1", isActive && config.className)}
+                      onClick={() => updateCommitment.mutate(status)}
+                      disabled={updateCommitment.isPending}
+                    >
+                      <Icon className="h-4 w-4" />
+                      <span className="text-xs">{config.label}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
