@@ -23,6 +23,7 @@ import MyTasks from "./pages/MyTasks";
 import AvailabilityFinder from "./pages/AvailabilityFinder";
 import RsvpPage from "./pages/RsvpPage";
 import Pricing from "./pages/Pricing";
+import Analytics from "./pages/Analytics";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -62,6 +63,7 @@ const App = () => {
                   <Route path="/templates" element={<ProtectedRoute><Templates /></ProtectedRoute>} />
                   <Route path="/my-tasks" element={<ProtectedRoute><MyTasks /></ProtectedRoute>} />
                   <Route path="/find-time" element={<ProtectedRoute><AvailabilityFinder /></ProtectedRoute>} />
+                  <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
 
                   <Route path="*" element={<NotFound />} />
                 </Routes>

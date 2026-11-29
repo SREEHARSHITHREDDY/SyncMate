@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Calendar, Users, Bell, LayoutDashboard, LogIn, LogOut, Menu, X, Settings, FileText, User, ListTodo, Zap, Crown, Sun, Moon } from "lucide-react";
+import { Calendar, Users, Bell, LayoutDashboard, LogIn, LogOut, Menu, X, Settings, FileText, User, ListTodo, Zap, Crown, Sun, Moon, BarChart3 } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,6 +21,7 @@ const navItems = [
   { href: "/groups", label: "Groups", icon: Users },
   { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/templates", label: "Templates", icon: FileText },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
 ];
 
 export function Navbar() {
