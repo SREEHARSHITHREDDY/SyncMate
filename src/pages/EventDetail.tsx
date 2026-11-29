@@ -226,7 +226,7 @@ export default function EventDetail() {
           />
 
           {/* Availability Poll */}
-          <AvailabilityPoll eventId={event.id} eventCreatedBy={event.created_by} />
+          <AvailabilityPoll eventId={event.id} eventCreatedBy={event.creator_id} />
 
           {/* Commitment Panel */}
           <CommitmentPanel eventId={event.id} isParticipant={!isCreator} />

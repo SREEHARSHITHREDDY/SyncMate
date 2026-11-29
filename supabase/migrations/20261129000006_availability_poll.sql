@@ -36,7 +36,7 @@ CREATE POLICY "polls_select" ON polls
       )
       OR EXISTS (
         SELECT 1 FROM events e
-        WHERE e.id = polls.event_id AND e.created_by = auth.uid()
+        WHERE e.id = polls.event_id AND e.creator_id = auth.uid()
       )
     )
   );
@@ -46,7 +46,7 @@ CREATE POLICY "polls_insert" ON polls
   FOR INSERT WITH CHECK (
     auth.uid() = created_by AND
     EXISTS (
-      SELECT 1 FROM events e WHERE e.id = event_id AND e.created_by = auth.uid()
+      SELECT 1 FROM events e WHERE e.id = event_id AND e.creator_id = auth.uid()
     )
   );
 
