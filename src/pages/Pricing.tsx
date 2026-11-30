@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { SEO, pricingSchema } from "@/components/SEO";
 import { Check, X, Zap, Crown, Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -123,6 +124,12 @@ export default function Pricing() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Pricing — Free & Pro Plans | SyncMates"
+        description="SyncMates is free to use. Upgrade to Pro at ₹99/month for unlimited friends, unlimited events, and all premium features. No credit card required to start."
+        canonical="/pricing"
+        jsonLd={pricingSchema}
+      />
       {/* Nav */}
       <div className="container max-w-5xl mx-auto px-4 py-6">
         <button

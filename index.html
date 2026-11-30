@@ -1,52 +1,64 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Primary meta -->
+  <!-- ── Primary meta (overridden per-route by react-helmet-async) ── -->
   <title>SyncMates — Plan Together, Stay in Sync</title>
-  <meta name="description" content="The social scheduling app for friend groups. Find common free time, create events, and coordinate plans — no more endless group chats." />
+  <meta name="description" content="The social scheduling app for friend groups. Find common free time, create events, and coordinate plans — no more endless group chats. Free to use." />
   <meta name="author" content="SyncMates" />
-  <meta name="keywords" content="scheduling, social calendar, group planning, find free time, coordinate plans, friends" />
+  <meta name="keywords" content="group scheduling app, find common free time, social calendar, event planning with friends, coordinate plans, shared availability, friend group scheduler, schedule events online, free scheduling app India" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
 
   <!-- Canonical URL -->
   <link rel="canonical" href="https://syncmates.in" />
 
-  <!-- Open Graph -->
+  <!-- ── Open Graph ── -->
   <meta property="og:title" content="SyncMates — Plan Together, Stay in Sync" />
-  <meta property="og:description" content="The social scheduling app for friend groups. Find common free time and plan activities together — no more endless group chats." />
+  <meta property="og:description" content="The social scheduling app for friend groups. Find common free time and plan activities together — no more endless group chats. Free to use." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://syncmates.in" />
   <meta property="og:image" content="https://syncmates.in/logo.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SyncMates — Group scheduling app" />
   <meta property="og:site_name" content="SyncMates" />
   <meta property="og:locale" content="en_IN" />
 
-  <!-- Twitter -->
+  <!-- ── Twitter / X ── -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@SyncMates" />
+  <meta name="twitter:creator" content="@SyncMates" />
   <meta name="twitter:title" content="SyncMates — Plan Together, Stay in Sync" />
-  <meta name="twitter:description" content="The social scheduling app for friend groups." />
+  <meta name="twitter:description" content="The social scheduling app for friend groups. Find common free time — no more endless group chats." />
   <meta name="twitter:image" content="https://syncmates.in/logo.png" />
+  <meta name="twitter:image:alt" content="SyncMates group scheduling app" />
 
-  <!-- ✅ FINAL FAVICON FIX -->
-  <link rel="icon" href="/favicon.ico" />
+  <!-- ── Favicon ── -->
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="shortcut icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/logo.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.svg" />
 
-  <!-- PWA -->
+  <!-- ── PWA ── -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SyncMates" />
 
-  <!-- Theme color -->
+  <!-- ── Theme ── -->
   <meta name="theme-color" content="#16a34a" />
+  <meta name="msapplication-TileColor" content="#16a34a" />
 
-  <!-- Prevent theme flash -->
+  <!-- ── Performance: preconnect to critical origins ── -->
+  <link rel="preconnect" href="https://dsvefhbweawxkgcgzcae.supabase.co" crossorigin />
+  <link rel="dns-prefetch" href="https://dsvefhbweawxkgcgzcae.supabase.co" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+
+  <!-- ── Prevent theme flash ── -->
   <script>
     (function () {
       try {

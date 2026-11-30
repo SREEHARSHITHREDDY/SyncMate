@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/layout/AppLayout";
+import { SEO } from "@/components/SEO";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -142,6 +143,12 @@ export default function Auth() {
 
   return (
     <AppLayout>
+      <SEO
+        title="Sign Up or Log In — SyncMates"
+        description="Create a free SyncMates account and start planning events with your friend group. Sign in with email or Google."
+        canonical="/auth"
+        noIndex={false}
+      />
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
         <div className="w-full max-w-md animate-fade-in-up">
           <div className="flex flex-col items-center mb-8">

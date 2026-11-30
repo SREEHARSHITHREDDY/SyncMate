@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { SEO, webAppSchema, organizationSchema, websiteSchema, faqSchema } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import {
   Calendar,
@@ -107,6 +108,12 @@ export default function Index() {
 
   return (
     <>
+      <SEO
+        title="SyncMates — Plan Together, Stay in Sync"
+        description="The social scheduling app for friend groups. Find common free time, create events, and coordinate plans — no more endless group chats. Free to use."
+        canonical="/"
+        jsonLd={[webAppSchema, organizationSchema, websiteSchema, faqSchema]}
+      />
       <GuidedDemoTour
         open={showDemo}
         onClose={() => setShowDemo(false)}

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Home, ArrowLeft } from "lucide-react";
 
@@ -17,6 +18,11 @@ const NotFound = () => {
   return (
     // FIX 17: was plain unstyled div — now uses AppLayout so navbar shows
     <AppLayout>
+      <SEO
+        title="Page Not Found — SyncMates"
+        description="The page you're looking for doesn't exist. Go back to SyncMates and start planning events with your friends."
+        noIndex={true}
+      />
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
         <div className="text-center animate-fade-in">
           <div className="text-8xl font-bold text-primary/20 mb-4 select-none">404</div>
