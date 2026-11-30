@@ -80,3 +80,29 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    # ── Content Security Policy ──────────────────────────────────────────────
+    # default-src: deny everything not listed
+    # script-src:
+    #   'self'              — bundled JS from /assets/
+    #   'unsafe-inline'     — required by the theme-flash inline <script> in index.html
+    #   https://checkout.razorpay.com — Razorpay checkout script (dynamically injected)
+    # style-src:
+    #   'self' 'unsafe-inline' — Tailwind + shadcn inject styles at runtime
+    #   https://fonts.googleapis.com — Google Fonts stylesheet
+    # font-src:
+    #   https://fonts.gstatic.com — Google Fonts actual font files
+    # img-src:
+    #   'self' data: blob: — app images + canvas-confetti data URIs + avatar blobs
+    #   https://dsvefhbweawxkgcgzcae.supabase.co — Supabase storage avatars
+    # connect-src:
+    #   'self'
+    #   https://dsvefhbweawxkgcgzcae.supabase.co — Supabase REST / realtime
+    #   wss://dsvefhbweawxkgcgzcae.supabase.co   — Supabase realtime WebSocket
+    #   https://www.googleapis.com               — Google Calendar API
+    #   https://accounts.google.com              — Google OAuth token exchange
+    #   https://generativelanguage.googleapis.com — Gemini (proxied via edge fn)
+    # frame-src:
+    #   https://checkout.razorpay.com — Razorpay payment modal iframe
+    # worker-src:
+    #   'self' blob:        — service worker (sw.js) + Vite workers
+    Content-Security-Policy = "default-src 'none'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://dsvefhbweawxkgcgzcae.supabase.co; connect-src 'self' https://dsvefhbweawxkgcgzcae.supabase.co wss://dsvefhbweawxkgcgzcae.supabase.co https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com; frame-src https://checkout.razorpay.com; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self';"
