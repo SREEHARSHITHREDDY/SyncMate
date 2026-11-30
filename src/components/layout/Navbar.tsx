@@ -51,9 +51,11 @@ export function Navbar() {
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-transform duration-200 group-hover:scale-105">
-            <Calendar className="h-5 w-5" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="SyncMates"
+            className="h-9 w-9 rounded-xl object-cover transition-transform duration-200 group-hover:scale-105"
+          />
           <span className="text-xl font-semibold tracking-tight">SyncMates</span>
         </Link>
 
