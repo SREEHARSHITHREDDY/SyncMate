@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { SEO, webAppSchema, organizationSchema, websiteSchema, faqSchema } from "@/components/SEO";
@@ -100,10 +100,15 @@ export default function Index() {
   const { resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [showDemo, setShowDemo] = useState(false);
+  const videoSectionRef = useRef<HTMLElement>(null);
 
   const handleDemoComplete = () => {
     setShowDemo(false);
     navigate("/auth");
+  };
+
+  const scrollToVideo = () => {
+    videoSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   return (
@@ -191,10 +196,10 @@ export default function Index() {
                         variant="outline"
                         size="lg"
                         className="w-full sm:w-auto gap-2"
-                        onClick={() => setShowDemo(true)}
+                        onClick={scrollToVideo}
                       >
                         <Play className="h-4 w-4" />
-                        View Demo
+                        Watch Demo
                       </Button>
                     </>
                   )}
@@ -253,6 +258,38 @@ export default function Index() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Demo Video ─────────────────────────────────────────────────── */}
+        <section ref={videoSectionRef} className="py-20">
+          <div className="container">
+            <div className="text-center mb-10 animate-fade-in">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
+                <Play className="h-4 w-4" />
+                See it in action
+              </div>
+              <h2 className="text-3xl font-bold mb-3">Watch SyncMates in 42 seconds</h2>
+              <p className="text-muted-foreground max-w-lg mx-auto">
+                From the problem to the solution — see how SyncMates makes group scheduling effortless.
+              </p>
+            </div>
+            <div className="max-w-4xl mx-auto animate-fade-in" style={{ animationDelay: "0.15s" }}>
+              <div className="relative rounded-2xl overflow-hidden shadow-soft-lg border border-border/50 bg-black">
+                <video
+                  src="/demo.mp4"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster="/logo.png"
+                  className="w-full h-auto block"
+                  aria-label="SyncMates demo video"
+                />
+              </div>
+              <p className="text-center text-xs text-muted-foreground mt-3">
+                No audio · 42 seconds · Best viewed full-screen
+              </p>
             </div>
           </div>
         </section>
