@@ -55,7 +55,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_friends_accepted
 -- Most queries: WHERE user_id = ? AND is_read = false ORDER BY created_at DESC
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_notifications_user_unread
   ON public.notifications (user_id, created_at DESC)
-  WHERE is_read = false;
+  WHERE read = false;
 
 -- Mark all as read: WHERE user_id = ? AND is_read = false
 -- (covered by idx_notifications_user_unread above via index-only scan)
