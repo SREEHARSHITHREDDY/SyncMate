@@ -65,7 +65,67 @@ serve(async (req) => {
     const rl = await checkRateLimit(userId, "ai_assistant", 30, "1 hour", corsHeaders);
     if (!rl.allowed) return rl.response!;
 
-    const { action, message, events } = await req.json();
+    // --- Input validation ---
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Invalid JSON body" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+      return new Response(
+        JSON.stringify({ error: "Request body must be a JSON object" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    const { action, message, events } = body as Record<string, unknown>;
+
+    // Validate action
+    const ALLOWED_ACTIONS = ["parse", "search", "suggest"] as const;
+    type AllowedAction = typeof ALLOWED_ACTIONS[number];
+    if (!action || !ALLOWED_ACTIONS.includes(action as AllowedAction)) {
+      return new Response(
+        JSON.stringify({ error: `Invalid action. Must be one of: ${ALLOWED_ACTIONS.join(", ")}` }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Validate message
+    if (message !== undefined) {
+      if (typeof message !== "string") {
+        return new Response(
+          JSON.stringify({ error: "message must be a string" }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+      if (message.length > 2000) {
+        return new Response(
+          JSON.stringify({ error: "message must not exceed 2000 characters" }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+    }
+
+    // Validate events array
+    if (events !== undefined) {
+      if (!Array.isArray(events)) {
+        return new Response(
+          JSON.stringify({ error: "events must be an array" }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+      if (events.length > 100) {
+        return new Response(
+          JSON.stringify({ error: "events array must not exceed 100 items" }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+    }
 
     if (!GEMINI_API_KEY) {
       throw new Error("GEMINI_API_KEY is not configured");
