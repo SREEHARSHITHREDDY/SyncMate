@@ -117,7 +117,7 @@ export default function Profile() {
   if (isLoading) {
     return (
       <AppLayout>
-        <div className="container py-8 flex items-center justify-center">
+        <div className="container px-4 py-8 flex items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       </AppLayout>
@@ -126,7 +126,7 @@ export default function Profile() {
 
   return (
     <AppLayout>
-      <div className="container py-8 max-w-2xl animate-fade-in space-y-6">
+      <div className="container px-4 py-6 md:py-8 max-w-2xl animate-fade-in space-y-6">
         {/* Header */}
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Calendar, Users, Bell, LayoutDashboard, LogIn, LogOut, Menu, X, Settings, FileText, User, ListTodo, Zap, Crown, Sun, Moon, BarChart3 } from "lucide-react";
+import { Calendar, Users, Bell, LayoutDashboard, LogIn, LogOut, Settings, FileText, User, ListTodo, Zap, Crown, Sun, Moon, BarChart3 } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
 import { useTheme } from "@/hooks/useTheme";
-import { useState } from "react";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -30,7 +29,6 @@ export function Navbar() {
   const { user, signOut } = useAuth();
   const { profile } = useProfile();
   const { isDark, toggle: toggleTheme } = useTheme();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
@@ -138,56 +136,27 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Menu Button */}
-        <button className="md:hidden p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-          {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border/50 bg-background animate-fade-in">
-          <nav className="container py-4 space-y-2">
-            {isAuthenticated ? (
-              <>
-                {navItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
-                      isActive(item.href)
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-secondary"
-                    )}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    {item.label}
-                  </Link>
-                ))}
-                <button
-                  onClick={toggleTheme}
-                  className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-secondary transition-colors"
-                >
-                  {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                  {isDark ? "Light mode" : "Dark mode"}
-                </button>
-                <button
-                  onClick={() => { handleSignOut(); setMobileMenuOpen(false); }}
-                  className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-secondary transition-colors"
-                >
-                  <LogOut className="h-5 w-5" />Sign Out
-                </button>
-              </>
-            ) : (
-              <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary text-primary-foreground">
-                <LogIn className="h-5 w-5" />Sign In
-              </Link>
-            )}
-          </nav>
+        {/* Mobile: show notification bell + theme toggle (nav handled by bottom bar) */}
+        <div className="md:hidden flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="rounded-full h-9 w-9"
+            aria-label="Toggle theme"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
+          {isAuthenticated && <NotificationBell />}
+          {!isAuthenticated && (
+            <Link to="/auth">
+              <Button variant="default" size="sm" className="gap-1 text-xs px-3">
+                <LogIn className="h-3.5 w-3.5" />Sign In
+              </Button>
+            </Link>
+          )}
         </div>
-      )}
+      </div>
     </header>
   );
 }

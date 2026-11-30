@@ -50,7 +50,7 @@ export default function Templates() {
 
   return (
     <AppLayout>
-      <div className="container py-8 max-w-3xl animate-fade-in">
+      <div className="container px-4 py-6 md:py-8 max-w-3xl animate-fade-in">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>

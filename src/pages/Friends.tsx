@@ -108,7 +108,7 @@ export default function Friends() {
 
   return (
     <AppLayout>
-      <div className="container py-8">
+      <div className="container px-4 py-6 md:py-8">
         <div className="mb-8 animate-fade-in">
           <h1 className="text-3xl font-semibold mb-2">Friends</h1>
           <p className="text-muted-foreground">Connect with your mates to plan together</p>
@@ -187,7 +187,7 @@ export default function Friends() {
           </Card>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
           {/* Friend Requests */}
           <Card className="animate-fade-in" style={{ animationDelay: "0.15s" }}>
             <CardHeader>

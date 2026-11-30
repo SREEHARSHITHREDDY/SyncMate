@@ -37,6 +37,7 @@ const AUTH_HEADERS = {
 };
 
 export default function () {
+  // 1. Event list - only safe columns
   {
     const start = Date.now();
     const res = http.get(
@@ -51,6 +52,7 @@ export default function () {
 
   sleep(0.5);
 
+  // 2. Notifications - correct columns confirmed from prod DB
   {
     const start = Date.now();
     const res = http.get(
@@ -65,6 +67,7 @@ export default function () {
 
   sleep(0.5);
 
+  // 3. RSVP upsert - real event ID
   {
     const start = Date.now();
     const res = http.post(
@@ -73,6 +76,7 @@ export default function () {
       { headers: AUTH_HEADERS }
     );
     rsvpDur.add(Date.now() - start);
+    // 200, 201 success; 409 already exists; 404 event not found - all acceptable for smoke
     const ok = check(res, { "rsvp ok": (r) => [200, 201, 409, 404].includes(r.status) });
     errorRate.add(!ok);
     if (res.status === 429) rateLimitHits.add(1);
@@ -80,6 +84,7 @@ export default function () {
 
   sleep(0.5);
 
+  // 4. AI assistant (500 accepted — LOVABLE_API_KEY not configured in Supabase secrets)
   {
     const start = Date.now();
     const res = http.post(

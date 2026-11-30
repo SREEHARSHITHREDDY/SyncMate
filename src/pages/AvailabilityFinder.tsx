@@ -184,7 +184,7 @@ export default function AvailabilityFinder() {
 
   return (
     <AppLayout>
-      <div className="container py-8 max-w-5xl">
+      <div className="container px-4 py-6 md:py-8 max-w-5xl">
         <div className="mb-8 animate-fade-in">
           <h1 className="text-3xl font-semibold mb-2 flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">

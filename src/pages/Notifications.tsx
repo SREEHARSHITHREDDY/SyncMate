@@ -87,7 +87,7 @@ export default function Notifications() {
 
   return (
     <AppLayout>
-      <div className="container py-8 max-w-2xl">
+      <div className="container px-4 py-6 md:py-8 max-w-2xl">
         <div className="flex items-center justify-between mb-8 animate-fade-in flex-wrap gap-3">
           <div>
             <h1 className="text-3xl font-semibold mb-2">Notifications</h1>

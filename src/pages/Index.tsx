@@ -159,15 +159,15 @@ export default function Index() {
             </div>
           </div>
 
-          <div className="container relative py-16 md:py-24">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="container px-4 relative py-12 md:py-16 lg:py-24">
+            <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
               {/* Text */}
               <div className="text-center lg:text-left animate-fade-in-up">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
                   <Zap className="h-4 w-4" />
                   Social scheduling, simplified
                 </div>
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
                   Stop asking
                   <br />
                   <span className="text-primary">"when are you free?"</span>
@@ -264,7 +264,7 @@ export default function Index() {
 
         {/* ── Demo Video ─────────────────────────────────────────────────── */}
         <section ref={videoSectionRef} className="py-20">
-          <div className="container">
+          <div className="container px-4">
             <div className="text-center mb-10 animate-fade-in">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
                 <Play className="h-4 w-4" />
@@ -296,7 +296,7 @@ export default function Index() {
 
         {/* ── How it works ───────────────────────────────────────────────── */}
         <section className="py-20 bg-secondary/30">
-          <div className="container">
+          <div className="container px-4">
             <div className="text-center mb-14 animate-fade-in">
               <h2 className="text-3xl font-bold mb-4">How it works</h2>
               <p className="text-muted-foreground max-w-lg mx-auto">
@@ -327,7 +327,7 @@ export default function Index() {
 
         {/* ── Features ───────────────────────────────────────────────────── */}
         <section className="py-20">
-          <div className="container">
+          <div className="container px-4">
             <div className="text-center mb-14 animate-fade-in">
               <h2 className="text-3xl font-bold mb-4">Everything your group needs</h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
@@ -369,7 +369,7 @@ export default function Index() {
 
         {/* ── Testimonials ───────────────────────────────────────────────── */}
         <section className="py-20 bg-secondary/30">
-          <div className="container">
+          <div className="container px-4">
             <div className="text-center mb-14 animate-fade-in">
               <h2 className="text-3xl font-bold mb-4">People love SyncMates</h2>
               <p className="text-muted-foreground">Real feedback from early users.</p>

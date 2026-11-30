@@ -59,7 +59,7 @@ export default function EventDetail() {
   if (eventQuery.isLoading) {
     return (
       <AppLayout>
-        <div className="container py-8 flex items-center justify-center">
+        <div className="container px-4 py-8 flex items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       </AppLayout>
@@ -69,7 +69,7 @@ export default function EventDetail() {
   if (!event) {
     return (
       <AppLayout>
-        <div className="container py-8 text-center">
+        <div className="container px-4 py-8 text-center">
           <h2 className="text-xl font-semibold mb-2">Event not found</h2>
           <Link to="/dashboard">
             <Button variant="outline">Back to Dashboard</Button>
@@ -87,7 +87,7 @@ export default function EventDetail() {
 
   return (
     <AppLayout>
-      <div className="container py-8 max-w-3xl">
+      <div className="container px-4 py-6 md:py-8 max-w-3xl">
         {/* Header */}
         <div className="mb-6 animate-fade-in">
           <Link to="/dashboard">

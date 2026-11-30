@@ -142,11 +142,11 @@ export default function Dashboard() {
         }}
       />
 
-      <div className="container py-8">
+      <div className="container px-4 py-6 md:py-8">
         {/* Welcome */}
-        <div className="mb-8 animate-fade-in flex items-start justify-between gap-4">
+        <div className="mb-6 md:mb-8 animate-fade-in flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold mb-2">
+            <h1 className="text-2xl md:text-3xl font-semibold mb-2">
               {getGreeting()}, {userName}! 👋
             </h1>
             <p className="text-muted-foreground">Here's what's happening with your plans</p>

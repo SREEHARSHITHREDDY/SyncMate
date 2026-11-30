@@ -171,37 +171,29 @@ export default function CalendarPage() {
 
   return (
     <AppLayout>
-      <div className="h-[calc(100vh-4rem)] flex flex-col">
+      <div className="h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] flex flex-col" style={{ height: 'calc(100dvh - 4rem - env(safe-area-inset-bottom, 0px))' }}>
         {/* Top Navigation Bar */}
-        <div className="flex-shrink-0 border-b border-border bg-background px-4 py-3">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-3">
-              <Button variant="outline" size="icon" className="h-8 w-8" onClick={goToPrev}>
-                <ChevronLeft className="h-4 w-4" />
+        <div className="flex-shrink-0 border-b border-border bg-background px-3 md:px-4 py-2 md:py-3">
+          {/* Row 1: title + actions */}
+          <div className="flex items-center justify-between gap-2 mb-2 md:mb-0">
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" className="h-7 w-7 md:h-8 md:w-8" onClick={goToPrev}>
+                <ChevronLeft className="h-3.5 w-3.5 md:h-4 md:w-4" />
               </Button>
-              <Button variant="outline" size="icon" className="h-8 w-8" onClick={goToNext}>
-                <ChevronRight className="h-4 w-4" />
+              <Button variant="outline" size="icon" className="h-7 w-7 md:h-8 md:w-8" onClick={goToNext}>
+                <ChevronRight className="h-3.5 w-3.5 md:h-4 md:w-4" />
               </Button>
-              <h1 className="text-xl font-semibold">{getHeaderTitle()}</h1>
+              <h1 className="text-base md:text-xl font-semibold">{getHeaderTitle()}</h1>
             </div>
 
-            <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
-              <TabsList className="bg-secondary">
-                <TabsTrigger value="day" className="px-4">Day</TabsTrigger>
-                <TabsTrigger value="week" className="px-4">Week</TabsTrigger>
-                <TabsTrigger value="month" className="px-4">Month</TabsTrigger>
-                <TabsTrigger value="year" className="px-4">Year</TabsTrigger>
-              </TabsList>
-            </Tabs>
-
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 md:gap-2">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className="gap-2">
-                    <Filter className="h-4 w-4" />
-                    Filter
+                  <Button variant="outline" size="sm" className="gap-1 h-7 md:h-9 text-xs md:text-sm px-2 md:px-3">
+                    <Filter className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Filter</span>
                     {selectedCategories.length > 0 && (
-                      <span className="bg-primary text-primary-foreground px-1.5 py-0.5 rounded text-xs">
+                      <span className="bg-primary text-primary-foreground px-1 py-0.5 rounded text-xs">
                         {selectedCategories.length}
                       </span>
                     )}
@@ -218,18 +210,28 @@ export default function CalendarPage() {
                 </PopoverContent>
               </Popover>
 
-              <Button variant="outline" size="sm" onClick={goToToday}>Today</Button>
+              <Button variant="outline" size="sm" className="h-7 md:h-9 text-xs md:text-sm px-2 md:px-3" onClick={goToToday}>Today</Button>
 
-              <Button size="sm" className="gap-2" onClick={() => {
+              <Button size="sm" className="gap-1 h-7 md:h-9 text-xs md:text-sm px-2 md:px-3" onClick={() => {
                 setQuickEventDate(selectedDate);
                 setQuickEventTime("09:00");
                 setQuickEventOpen(true);
               }}>
-                <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">Create Event</span>
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Create</span>
               </Button>
             </div>
           </div>
+
+          {/* Row 2 (mobile): view tabs on their own row */}
+          <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as ViewMode)}>
+            <TabsList className="bg-secondary w-full md:w-auto">
+              <TabsTrigger value="day" className="flex-1 md:flex-none px-3 md:px-4 text-xs md:text-sm">Day</TabsTrigger>
+              <TabsTrigger value="week" className="flex-1 md:flex-none px-3 md:px-4 text-xs md:text-sm">Week</TabsTrigger>
+              <TabsTrigger value="month" className="flex-1 md:flex-none px-3 md:px-4 text-xs md:text-sm">Month</TabsTrigger>
+              <TabsTrigger value="year" className="flex-1 md:flex-none px-3 md:px-4 text-xs md:text-sm">Year</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
         {/* Main Content */}
