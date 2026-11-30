@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+import { checkRateLimit } from "../_shared/rate-limit.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -63,6 +64,10 @@ const handler = async (req: Request): Promise<Response> => {
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+
+    // Rate limit: 20 email shares per hour (Resend cost + spam prevention)
+    const rl = await checkRateLimit(user.id, "share_minutes", 20, "1 hour", corsHeaders);
+    if (!rl.allowed) return rl.response!;
 
     const { eventId, eventTitle, eventDate, minutesContent, attachments }: ShareMinutesRequest = await req.json();
 

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+import { checkRateLimit } from "../_shared/rate-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -59,6 +60,11 @@ serve(async (req) => {
     }
 
     const userId = userData.user.id;
+
+    // Per-user rate limit: 30 AI requests per hour
+    const rl = await checkRateLimit(userId, "ai_assistant", 30, "1 hour", corsHeaders);
+    if (!rl.allowed) return rl.response!;
+
     const { action, message, events } = await req.json();
 
     if (!LOVABLE_API_KEY) {

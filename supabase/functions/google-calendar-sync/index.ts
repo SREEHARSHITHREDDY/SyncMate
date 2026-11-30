@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkRateLimit } from "../_shared/rate-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -75,6 +76,10 @@ serve(async (req) => {
     });
     const { data: { user }, error: userError } = await userClient.auth.getUser();
     if (userError || !user) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
+
+    // Rate limit: 60 sync operations per hour (Google API quota protection)
+    const rl = await checkRateLimit(user.id, "gcal_sync", 60, "1 hour", corsHeaders);
+    if (!rl.allowed) return rl.response!;
 
     const url = new URL(req.url);
     const action = url.searchParams.get("action");

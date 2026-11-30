@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkRateLimit } from "../_shared/rate-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -22,6 +23,10 @@ serve(async (req) => {
 
     const { data: { user }, error: authErr } = await userClient.auth.getUser();
     if (authErr || !user) throw new Error("Unauthorized");
+
+    // Rate limit: 3 attempts per day (abuse prevention)
+    const rl = await checkRateLimit(user.id, "delete_account", 3, "1 day", corsHeaders);
+    if (!rl.allowed) return rl.response!;
 
     // Use service role to delete the user (bypasses RLS)
     const adminClient = createClient(
