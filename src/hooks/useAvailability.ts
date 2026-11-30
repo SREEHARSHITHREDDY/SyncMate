@@ -37,6 +37,7 @@ export function useAvailability(eventId: string) {
       return (data || []) as AvailabilitySlot[];
     },
     enabled: !!eventId && !!user,
+    staleTime: 2 * 60 * 1000, // 2min
   });
 
   const participantsQuery = useQuery({
@@ -51,6 +52,7 @@ export function useAvailability(eventId: string) {
       return (responses?.length || 0) + 1;
     },
     enabled: !!eventId && !!user,
+    staleTime: 2 * 60 * 1000, // 2min
   });
 
   const addSlot = useMutation({

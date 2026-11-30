@@ -31,6 +31,7 @@ export function useNotifications() {
       return data ?? [];
     },
     enabled: !!user,
+    staleTime: 30 * 1000, // 30s — realtime subscription keeps this fresh
   });
 
   // Realtime subscription — invalidate on new row

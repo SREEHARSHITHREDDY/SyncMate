@@ -33,6 +33,7 @@ export function useMeetingAttachments(minuteId: string | null) {
       return data as MeetingAttachment[];
     },
     enabled: !!minuteId && !!user,
+    staleTime: 5 * 60 * 1000, // 5min
   });
 
   const uploadMutation = useMutation({

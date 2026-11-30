@@ -36,6 +36,7 @@ export function useProfile() {
       return data as Profile;
     },
     enabled: !!user?.id,
+    staleTime: 10 * 60 * 1000, // 10min — profile is stable; mutation invalidates
   });
 
   const updateProfile = useMutation({

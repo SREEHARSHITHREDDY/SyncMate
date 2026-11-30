@@ -94,7 +94,7 @@ export function useEvents() {
 
     // 🔥 CRITICAL FIXES
     enabled: !!user && !loading,   // wait for auth
-    staleTime: 0,                 // disable caching temporarily
+    staleTime: 2 * 60 * 1000,     // 2min — mutations + realtime invalidate on change
   });
 
   // 🔥 Upcoming events (for dashboard), with recurring expansion
@@ -158,7 +158,7 @@ export function useEvents() {
         }));
     },
     enabled: !!user && !loading,
-    staleTime: 0,
+    staleTime: 30 * 1000, // 30s — pending invites are more time-sensitive
   });
 
   return {

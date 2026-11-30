@@ -18,6 +18,7 @@ export function useOnboarding() {
       return data;
     },
     enabled: !!user?.id,
+    staleTime: 10 * 60 * 1000, // 10min — once completed it never changes
   });
 
   const complete = useMutation({

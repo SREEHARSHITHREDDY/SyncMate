@@ -56,6 +56,7 @@ export function useCalendarPermissions() {
       })) as CalendarPermissionWithProfile[];
     },
     enabled: !!user,
+    staleTime: 5 * 60 * 1000, // 5min — permissions rarely change
   });
 
   // Get all permissions where current user is the owner (requests received by me)
@@ -88,6 +89,7 @@ export function useCalendarPermissions() {
       })) as CalendarPermissionWithProfile[];
     },
     enabled: !!user,
+    staleTime: 5 * 60 * 1000, // 5min
   });
 
   // Request calendar access from a friend

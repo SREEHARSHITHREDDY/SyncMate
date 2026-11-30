@@ -30,6 +30,7 @@ export function useMeetingMinutes(eventId: string) {
       return data as MeetingMinute[];
     },
     enabled: !!eventId && !!user,
+    staleTime: 5 * 60 * 1000, // 5min — minutes are written infrequently
   });
 
   // Get event title for notifications

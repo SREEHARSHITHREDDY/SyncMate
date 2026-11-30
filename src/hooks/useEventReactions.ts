@@ -38,6 +38,7 @@ export function useEventReactions(eventId: string) {
       }));
     },
     enabled: !!eventId && !!user,
+    staleTime: 30 * 1000, // 30s — toggling immediately invalidates
   });
 
   const toggle = useMutation({

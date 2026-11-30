@@ -40,6 +40,7 @@ export function useActionItems(eventId: string, minuteId?: string) {
       return data as ActionItem[];
     },
     enabled: !!eventId && !!user,
+    staleTime: 2 * 60 * 1000, // 2min — realtime handles live updates
   });
 
   // Set up realtime subscription

@@ -24,6 +24,7 @@ export function useFriendCalendar(friendId: string | null) {
       return data;
     },
     enabled: !!user && !!friendId,
+    staleTime: 5 * 60 * 1000, // 5min
   });
 
   // Fetch friend's events when user has access to their calendar
@@ -71,6 +72,7 @@ export function useFriendCalendar(friendId: string | null) {
       })) as EventWithResponse[];
     },
     enabled: !!user && !!friendId && permissionQuery.isFetched,
+    staleTime: 2 * 60 * 1000, // 2min — friend's events can change
   });
 
   // Fetch friend's event exceptions
@@ -93,6 +95,7 @@ export function useFriendCalendar(friendId: string | null) {
       return data || [];
     },
     enabled: !!user && !!friendId && (friendEventsQuery.data?.length || 0) > 0,
+    staleTime: 5 * 60 * 1000, // 5min — exceptions rarely change
   });
 
   return {

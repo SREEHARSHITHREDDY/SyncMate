@@ -40,6 +40,7 @@ export function useGroups() {
       })) as Group[];
     },
     enabled: !!user,
+    staleTime: 5 * 60 * 1000, // 5min — groups are stable
   });
 
   const createGroup = useMutation({

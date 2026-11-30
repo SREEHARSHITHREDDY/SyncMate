@@ -29,6 +29,7 @@ export function useNotificationPreferences() {
   const { data: preferences, isLoading: preferencesLoading } = useQuery({
     queryKey: ["notification-preferences", user?.id],
     enabled: !!user,
+    staleTime: 10 * 60 * 1000, // 10min — settings rarely change
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("notification_preferences")

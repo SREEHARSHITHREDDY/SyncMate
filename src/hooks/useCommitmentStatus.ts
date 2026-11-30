@@ -29,6 +29,7 @@ export function useCommitmentStatus(eventId: string) {
       })) as ParticipantCommitment[];
     },
     enabled: !!eventId && !!user,
+    staleTime: 2 * 60 * 1000, // 2min
   });
 
   const updateCommitment = useMutation({

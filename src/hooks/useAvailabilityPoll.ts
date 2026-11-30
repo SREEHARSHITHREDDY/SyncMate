@@ -67,6 +67,7 @@ export function useAvailabilityPoll(eventId: string) {
       return { ...poll, votes: pollVotes, voteCounts, myVotes };
     },
     enabled: !!eventId && !!user,
+    staleTime: 2 * 60 * 1000, // 2min — mutations invalidate immediately
   });
 
   const createPoll = useMutation({

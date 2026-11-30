@@ -15,6 +15,7 @@ const FREE_WEEKLY_LIMIT = 2;
 export function usePlan(): PlanInfo & { isLoading: boolean } {
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["profile-plan"],
+    staleTime: 10 * 60 * 1000, // 10min — plan changes only on upgrade/downgrade
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return null;
@@ -29,6 +30,7 @@ export function usePlan(): PlanInfo & { isLoading: boolean } {
 
   const { data: weeklyCount, isLoading: countLoading } = useQuery({
     queryKey: ["weekly-event-count"],
+    staleTime: 2 * 60 * 1000, // 2min — count changes when events are created
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return 0;

@@ -29,6 +29,7 @@ export function useEventExceptions(eventId?: string) {
       return data as EventException[];
     },
     enabled: !!eventId && !!user,
+    staleTime: 5 * 60 * 1000, // 5min — exceptions rarely change
   });
 
   const addExceptionMutation = useMutation({
