@@ -1,6 +1,6 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Users, Bell, Clock, ArrowRight, ListTodo, Search, X } from "lucide-react";
+import { Calendar, Users, Bell, Clock, ArrowRight, ListTodo, Search, X, HelpCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -17,6 +17,7 @@ import { PriorityFilter } from "@/components/PriorityFilter";
 import { CompletedFilter } from "@/components/CompletedFilter";
 import { CancelOccurrenceDialog } from "@/components/CancelOccurrenceDialog";
 import { MyActionItems } from "@/components/MyActionItems";
+import { GuidedDemoTour, hasSeenDashboardTour, markDashboardTourSeen } from "@/components/GuidedDemoTour";
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -38,10 +39,20 @@ export default function Dashboard() {
   const [priorityFilter, setPriorityFilter] = useState<"all" | "low" | "medium" | "high">("all");
   const [showCompleted, setShowCompleted] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showTour, setShowTour] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth");
   }, [user, loading, navigate]);
+
+  // Auto-show tour for first-time users (once user is loaded and not loading)
+  useEffect(() => {
+    if (!loading && user && !hasSeenDashboardTour()) {
+      // Small delay so the dashboard renders first
+      const timer = setTimeout(() => setShowTour(true), 800);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, user]);
 
   const userName = user?.user_metadata?.name || "there";
 
@@ -117,13 +128,38 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
+      {/* Guided Tour */}
+      <GuidedDemoTour
+        open={showTour}
+        variant="dashboard"
+        onClose={() => {
+          markDashboardTourSeen();
+          setShowTour(false);
+        }}
+        onComplete={() => {
+          markDashboardTourSeen();
+          setShowTour(false);
+        }}
+      />
+
       <div className="container py-8">
         {/* Welcome */}
-        <div className="mb-8 animate-fade-in">
-          <h1 className="text-3xl font-semibold mb-2">
-            {getGreeting()}, {userName}! 👋
-          </h1>
-          <p className="text-muted-foreground">Here's what's happening with your plans</p>
+        <div className="mb-8 animate-fade-in flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold mb-2">
+              {getGreeting()}, {userName}! 👋
+            </h1>
+            <p className="text-muted-foreground">Here's what's happening with your plans</p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0 gap-2 mt-1"
+            onClick={() => setShowTour(true)}
+          >
+            <HelpCircle className="h-4 w-4" />
+            Take a Tour
+          </Button>
         </div>
 
         {/* Stats Cards */}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { X, ChevronRight, ChevronLeft, Calendar, Users, Bell, Sparkles, Mic, Search, Clock } from "lucide-react";
+import { X, ChevronRight, ChevronLeft, Calendar, Users, Bell, Sparkles, Mic, Search, Clock, LayoutDashboard, ListTodo, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TourStep {
@@ -13,7 +13,8 @@ interface TourStep {
   features: string[];
 }
 
-const tourSteps: TourStep[] = [
+// Steps shown on the marketing landing page (pre-login)
+const landingSteps: TourStep[] = [
   {
     id: "welcome",
     title: "Welcome to SyncMates! 🎉",
@@ -30,7 +31,7 @@ const tourSteps: TourStep[] = [
     id: "dashboard",
     title: "Your Personal Dashboard",
     description: "See all your upcoming events at a glance. Filter by priority, view responses from friends, and never miss an important gathering.",
-    icon: Calendar,
+    icon: LayoutDashboard,
     highlight: "dashboard",
     features: [
       "View all events in one place",
@@ -132,19 +133,168 @@ const tourSteps: TourStep[] = [
   },
 ];
 
+// Steps shown inside the app after first login
+const dashboardSteps: TourStep[] = [
+  {
+    id: "welcome-in",
+    title: "You're in! 🎉 Let's explore",
+    description: "Welcome to your SyncMates dashboard. This quick tour covers everything you need to start planning with friends.",
+    icon: Sparkles,
+    features: [
+      "Takes only 2 minutes",
+      "Press → or tap Next",
+      "Skip anytime with Esc",
+      "Replay from the help menu",
+    ],
+  },
+  {
+    id: "dashboard-overview",
+    title: "Your Dashboard",
+    description: "This is home base. All your upcoming events, pending invites, and friend requests show up here the moment they happen.",
+    icon: LayoutDashboard,
+    features: [
+      "Upcoming events at a glance",
+      "Pending invites to accept/decline",
+      "Priority filter (High / Medium / Low)",
+      "Swipe cards to manage events",
+    ],
+  },
+  {
+    id: "create-event",
+    title: "Create an Event",
+    description: "Hit the + button or use the AI assistant to create an event. Add a title, pick a date, set priority, and invite friends in seconds.",
+    icon: Calendar,
+    features: [
+      "Manual form or AI input",
+      "Set priority level",
+      "Recurring events support",
+      "Attach a location",
+    ],
+  },
+  {
+    id: "friends",
+    title: "Add Friends First",
+    description: "To invite people to events, add them as friends first. Go to Friends → search by email → send a request. Once accepted, you can invite them.",
+    icon: Users,
+    features: [
+      "Search by email address",
+      "One-click friend request",
+      "Accept / decline incoming requests",
+      "Friends appear in event invites",
+    ],
+  },
+  {
+    id: "find-time",
+    title: "Find Common Free Time",
+    description: "The secret weapon. Go to Find Time → select your friends → see when everyone is free. No more 20-message group chats.",
+    icon: Clock,
+    features: [
+      "Compares everyone's calendars",
+      "Shows overlapping free slots",
+      "Pick a slot → create event instantly",
+      "Works with groups of any size",
+    ],
+  },
+  {
+    id: "ai-assistant",
+    title: "AI Assistant ✨",
+    description: "Type or speak naturally. 'Schedule a movie night with Priya this Saturday evening' — the AI parses it and fills the event form for you.",
+    icon: Sparkles,
+    features: [
+      "Type in plain English",
+      "Tap 🎤 for voice input",
+      "AI fills date, time, title",
+      "Smart time suggestions",
+    ],
+  },
+  {
+    id: "notifications",
+    title: "Notifications & Reminders",
+    description: "The bell icon shows real-time updates. You'll get notified when friends RSVP, send you a request, or when an event is 1 hour away.",
+    icon: Bell,
+    features: [
+      "Real-time RSVP alerts",
+      "Friend request notifications",
+      "1-hour event reminders",
+      "Customizable in Settings",
+    ],
+  },
+  {
+    id: "tasks",
+    title: "My Tasks",
+    description: "Track what you're responsible for across all your events. Tasks auto-appear here when event organizers assign them to you.",
+    icon: ListTodo,
+    features: [
+      "All your tasks in one place",
+      "Mark complete with one tap",
+      "Overdue tasks highlighted",
+      "Linked back to the event",
+    ],
+  },
+  {
+    id: "ready",
+    title: "You're all set! 🚀",
+    description: "Start by adding a friend, then create your first event together. If you ever need a refresher, tap 'Take a Tour' from the sidebar.",
+    icon: MapPin,
+    features: [
+      "1. Add a friend by email",
+      "2. Create your first event",
+      "3. Invite them & set a time",
+      "4. Enjoy planning together!",
+    ],
+  },
+];
+
+const TOUR_SEEN_KEY = "syncmates_tour_seen";
+
+/** Call this to check if the user has seen the in-app tour */
+export function hasSeenDashboardTour(): boolean {
+  try {
+    return localStorage.getItem(TOUR_SEEN_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Call this to mark the tour as seen */
+export function markDashboardTourSeen(): void {
+  try {
+    localStorage.setItem(TOUR_SEEN_KEY, "true");
+  } catch {
+    // ignore
+  }
+}
+
+/** Call this to reset the tour (for replay) */
+export function resetDashboardTour(): void {
+  try {
+    localStorage.removeItem(TOUR_SEEN_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 interface GuidedDemoTourProps {
   open: boolean;
   onClose: () => void;
   onComplete: () => void;
+  /** "landing" = marketing page tour (pre-login), "dashboard" = in-app first-time tour */
+  variant?: "landing" | "dashboard";
 }
 
-export function GuidedDemoTour({ open, onClose, onComplete }: GuidedDemoTourProps) {
+export function GuidedDemoTour({ open, onClose, onComplete, variant = "landing" }: GuidedDemoTourProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
 
+  const tourSteps = variant === "dashboard" ? dashboardSteps : landingSteps;
   const step = tourSteps[currentStep];
   const isFirstStep = currentStep === 0;
   const isLastStep = currentStep === tourSteps.length - 1;
+
+  // Reset step when tour opens
+  useEffect(() => {
+    if (open) setCurrentStep(0);
+  }, [open]);
 
   const goToNext = useCallback(() => {
     if (isLastStep) {
@@ -186,7 +336,7 @@ export function GuidedDemoTour({ open, onClose, onComplete }: GuidedDemoTourProp
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-background/80 backdrop-blur-sm animate-in fade-in duration-300"
         onClick={onClose}
       />
@@ -208,13 +358,18 @@ export function GuidedDemoTour({ open, onClose, onComplete }: GuidedDemoTourProp
 
         {/* Progress bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-secondary rounded-t-lg overflow-hidden">
-          <div 
+          <div
             className="h-full bg-gradient-to-r from-primary to-accent transition-all duration-300"
             style={{ width: `${((currentStep + 1) / tourSteps.length) * 100}%` }}
           />
         </div>
 
         <CardContent className="pt-10 pb-6 px-6">
+          {/* Step counter */}
+          <p className="text-center text-xs text-muted-foreground mb-4">
+            Step {currentStep + 1} of {tourSteps.length}
+          </p>
+
           {/* Icon */}
           <div className={cn(
             "mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center mb-6 transition-all duration-300",
@@ -234,7 +389,7 @@ export function GuidedDemoTour({ open, onClose, onComplete }: GuidedDemoTourProp
             {/* Features list */}
             <div className="grid grid-cols-2 gap-2 mb-6">
               {step.features.map((feature, i) => (
-                <div 
+                <div
                   key={i}
                   className="flex items-center gap-2 text-sm text-left bg-secondary/50 rounded-lg px-3 py-2"
                 >
@@ -271,8 +426,8 @@ export function GuidedDemoTour({ open, onClose, onComplete }: GuidedDemoTourProp
                   }}
                   className={cn(
                     "h-2 rounded-full transition-all duration-300",
-                    i === currentStep 
-                      ? "w-6 bg-primary" 
+                    i === currentStep
+                      ? "w-6 bg-primary"
                       : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
                   )}
                 />
@@ -280,7 +435,7 @@ export function GuidedDemoTour({ open, onClose, onComplete }: GuidedDemoTourProp
             </div>
 
             <Button onClick={goToNext} className="gap-1">
-              {isLastStep ? "Get Started" : "Next"}
+              {isLastStep ? "Get Started!" : "Next"}
               {!isLastStep && <ChevronRight className="h-4 w-4" />}
             </Button>
           </div>
