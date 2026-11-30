@@ -140,7 +140,7 @@ function runEventList() {
 function runNotifications() {
   const start = Date.now();
   const res = http.get(
-    `${REST}/notifications?select=id,title,body,is_read,created_at&order=created_at.desc&limit=30`,
+    `${REST}/notifications?select=id,title,body,read,created_at&order=created_at.desc&limit=30`,
     { headers: AUTH_HEADERS, tags: { name: "notifications" } }
   );
   notifDur.add(Date.now() - start);
@@ -193,8 +193,8 @@ function runAiAssistant() {
   const res = http.post(
     `${EF_URL}/ai-event-assistant`,
     JSON.stringify({
-      action:  "parse",
-      message: "Schedule team lunch this Friday at 1pm",
+      action:  "chat",
+      message: "What events do I have coming up?",
     }),
     { headers: AUTH_HEADERS, tags: { name: "ai_assistant" }, timeout: "15s" }
   );
