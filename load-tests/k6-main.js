@@ -39,17 +39,25 @@ const JWT    = __ENV.TEST_JWT        || ""; // must be a real JWT for auth'd end
 const EF_URL = `${BASE}/functions/v1`;
 const REST   = `${BASE}/rest/v1`;
 
-const ANON_HEADERS = {
-  "apikey":        ANON,
-  "Content-Type":  "application/json",
-};
+// Supabase new key format (sb_publishable_*) uses Authorization header
+// Legacy format (eyJ*) used apikey header — both are supported here
+const isLegacyKey = ANON.startsWith("eyJ");
+const ANON_HEADERS = isLegacyKey
+  ? { "apikey": ANON, "Content-Type": "application/json" }
+  : { "Authorization": `Bearer ${ANON}`, "Content-Type": "application/json" };
 
-const AUTH_HEADERS = {
-  "apikey":        ANON,
-  "Authorization": `Bearer ${JWT}`,
-  "Content-Type":  "application/json",
-  "Prefer":        "return=representation",
-};
+const AUTH_HEADERS = isLegacyKey
+  ? {
+      "apikey":        ANON,
+      "Authorization": `Bearer ${JWT}`,
+      "Content-Type":  "application/json",
+      "Prefer":        "return=representation",
+    }
+  : {
+      "Authorization": `Bearer ${JWT || ANON}`,
+      "Content-Type":  "application/json",
+      "Prefer":        "return=representation",
+    };
 
 // ── Load profile ──────────────────────────────────────────────────────────────
 // Ramp to 10k VUs over 5 min, hold for 10 min, ramp down
