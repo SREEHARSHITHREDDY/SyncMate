@@ -145,10 +145,10 @@ export default function Notifications() {
                   <div
                     key={notification.id}
                     className={`flex gap-4 py-4 first:pt-0 last:pb-0 group transition-colors ${
-                      !notification.is_read ? "bg-primary/5 -mx-6 px-6" : ""
+                      !notification.read ? "bg-primary/5 -mx-6 px-6" : ""
                     }`}
                     onClick={() =>
-                      !notification.is_read && handleMarkAsRead(notification.id)
+                      !notification.read && handleMarkAsRead(notification.id)
                     }
                   >
                     <div className="flex-shrink-0 h-10 w-10 rounded-full bg-secondary flex items-center justify-center">
@@ -159,7 +159,7 @@ export default function Notifications() {
                         <div className="flex-1 min-w-0">
                           <p
                             className={`font-medium ${
-                              !notification.is_read
+                              !notification.read
                                 ? "text-foreground"
                                 : "text-muted-foreground"
                             }`}
@@ -171,7 +171,7 @@ export default function Notifications() {
                           </p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          {!notification.is_read && (
+                          {!notification.read && (
                             <div className="h-2 w-2 rounded-full bg-primary animate-pulse-soft" />
                           )}
                           {/* FIX 2: Delete button per notification */}
