@@ -30,25 +30,20 @@ const REST = `${BASE}/rest/v1`;
 const EF   = `${BASE}/functions/v1`;
 const TEST_EVENT_ID = __ENV.TEST_EVENT_ID || "00000000-0000-0000-0000-000000000001";
 
-// New Supabase publishable keys (sb_publishable_*) use Authorization Bearer.
-// Legacy keys (eyJ*) use the apikey header. Support both.
+// Supabase REST API always requires the `apikey` header regardless of key format.
+// When a user JWT is available, also send it as Authorization Bearer for RLS.
 function makeHeaders(useJwt) {
-  const token = useJwt && JWT ? JWT : ANON;
-  if (ANON.startsWith("eyJ")) {
-    // Legacy key format
-    return {
-      "apikey":        ANON,
-      "Authorization": `Bearer ${token}`,
-      "Content-Type":  "application/json",
-      "Prefer":        "return=representation",
-    };
-  }
-  // New publishable key format — only Authorization header needed
-  return {
-    "Authorization": `Bearer ${token}`,
-    "Content-Type":  "application/json",
-    "Prefer":        "return=representation",
+  const headers = {
+    "apikey":       ANON,
+    "Content-Type": "application/json",
+    "Prefer":       "return=representation",
   };
+  if (useJwt && JWT) {
+    headers["Authorization"] = `Bearer ${JWT}`;
+  } else {
+    headers["Authorization"] = `Bearer ${ANON}`;
+  }
+  return headers;
 }
 
 // ── Thresholds (smoke test — relaxed) ────────────────────────────────────────
