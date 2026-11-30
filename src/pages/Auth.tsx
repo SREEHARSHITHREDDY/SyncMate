@@ -42,8 +42,9 @@ export default function Auth() {
   const location = useLocation();
   const { toast } = useToast();
 
-  // FIX 5: redirect to the page they were trying to visit, not always /dashboard
-  const from = (location.state as any)?.from?.pathname || "/dashboard";
+  // Redirect to the page they were trying to visit; sanitise to relative paths only
+  const rawFrom = (location.state as any)?.from?.pathname || "/dashboard";
+  const from = rawFrom.startsWith("/") && !rawFrom.startsWith("//") ? rawFrom : "/dashboard";
 
   useEffect(() => {
     if (!loading && user) {

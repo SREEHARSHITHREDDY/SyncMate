@@ -63,9 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     });
 
-    // 🔥 IMPORTANT DEBUG (optional remove later)
-    console.log("LOGIN RESULT:", data);
-
     return { error: error as Error | null };
   };
 
